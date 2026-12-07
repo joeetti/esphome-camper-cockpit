@@ -20,7 +20,14 @@ substitutions:
   level_live_switch: "false"
   entity_level_live: "switch.cockpit_kein_live_schalter"
   display_title: "CAMPER COCKPIT"
+  cockpit_version: "1.0.0"
   timezone: "Europe/Berlin"
+  # Startbildschirm: Anzeigedauer, Titel und Logo. splash_image kann eine eigene Datei,
+  # eine URL zu einem PNG/SVG oder ein Material-Design-Icon (mdi:...) sein.
+  # Das Logo wird in Cockpit-Blau eingefärbt; helle Linien auf transparentem Grund wirken am besten.
+  splash_duration: "3s"
+  splash_title: "CAMPER COCKPIT"
+  splash_image: "images/joeetti-logo.png"
   # Wasserwaage: Toleranzen in Grad. Die drei Ringe der Libelle stehen genau auf diesen Werten.
   level_green_deg: "0.5"
   level_yellow_deg: "1.5"
@@ -35,11 +42,20 @@ esphome:
   friendly_name: ${friendly_name}
   project:
     name: "joeetti.esphome-camper-cockpit"
-    version: "1.0.0"
+    version: "${cockpit_version}"
   on_boot:
     priority: -100
     then:
-      - delay: 4s
+      - lvgl.bar.update:
+          id: splash_bar
+          value: 100
+          animated: true
+      - delay: ${splash_duration}
+      - if:
+          condition:
+            lambda: 'return id(splash_active);'
+          then:
+            - lvgl.page.show: energy_page
       - script.execute: refresh_ha
 
 esp32:
@@ -74,7 +90,9 @@ wifi:
   reboot_timeout: 10min
   on_connect:
     then:
-      - lambda: 'id(wifi_online) = true;'
+      - lambda: |-
+          id(wifi_online) = true;
+          if (id(splash_active)) lv_label_set_text(id(lbl_splash_status), "WLAN verbunden - lade Daten...");
       - logger.log: "WLAN verbunden"
       - delay: 2s
       - script.execute: refresh_ha
@@ -138,6 +156,14 @@ touchscreen:
     i2c_id: touch_i2c
     display: main_display
 
+image:
+  - platform: file
+    id: splash_logo
+    file: "${splash_image}"
+    type: RGB565
+    transparency: alpha_channel
+    resize: 180x150
+
 font:
   - file: "gfonts://Roboto"
     id: font_14
@@ -183,6 +209,7 @@ online_video:
           text: "STREAM-FEHLER"
 
 globals:
+  - {id: splash_active, type: bool, restore_value: no, initial_value: "true"}
   - {id: booster_on, type: bool, restore_value: no, initial_value: "false"}
   - {id: floodlight_on, type: bool, restore_value: no, initial_value: "false"}
   - {id: esp_cam_on, type: bool, restore_value: no, initial_value: "false"}
@@ -286,6 +313,7 @@ script:
                                  (unsigned long) response->duration_ms,
                                  id(cockpit_wifi_rssi).state);
                         lv_label_set_text(id(lbl_ha), diag);
+                        if (id(splash_active)) lv_label_set_text(id(lbl_splash_status), "Home Assistant verbunden");
                         ESP_LOGI("cockpit", "HA OK: status=%d duration=%lums RSSI=%.0fdBm",
                                  response->status_code,
                                  (unsigned long) response->duration_ms,
@@ -597,6 +625,34 @@ lvgl:
   bg_color: 0x101820
   text_color: 0xF4F7FA
   pages:
+    # Startbildschirm: erste Seite, wechselt nach splash_duration oder per Antippen zur Energie-Seite.
+    - id: splash_page
+      bg_color: 0x101820
+      scrollable: false
+      on_unload:
+        - lambda: 'id(splash_active) = false;'
+      widgets:
+        - image: {id: splash_img, align: TOP_MID, y: 12, src: splash_logo, image_recolor: 0x53BDEC, image_recolor_opa: COVER}
+        - label: {x: 0, y: 186, width: 480, text: "${splash_title}", text_align: CENTER, text_color: 0xFFFFFF, text_font: font_24}
+        - bar:
+            id: splash_bar
+            x: 120
+            y: 232
+            width: 240
+            height: 6
+            min_value: 0
+            max_value: 100
+            value: 0
+            anim_time: ${splash_duration}
+            bg_color: 0x192630
+            bg_opa: COVER
+            radius: 3
+            indicator: {bg_color: 0x53BDEC, radius: 3}
+        - label: {id: lbl_splash_status, x: 0, y: 248, width: 480, text: "Verbinde mit WLAN...", text_align: CENTER, text_color: 0xAAB8C2, text_font: font_14}
+        - label: {x: 0, y: 292, width: 480, text: "Antippen zum Überspringen", text_align: CENTER, text_color: 0x56636D, text_font: font_14}
+        # Unsichtbare Fläche über dem ganzen Bildschirm: Antippen überspringt den Startbildschirm.
+        - button: {x: 0, y: 0, width: 480, height: 320, bg_opa: TRANSP, border_width: 0, shadow_width: 0, on_click: [{lvgl.page.show: energy_page}]}
+
     - id: energy_page
       bg_color: 0x101820
       scrollable: false

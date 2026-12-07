@@ -1,5 +1,7 @@
 # ESPHome Camper Cockpit
 
+[English](README.en.md) | **Deutsch**
+
 Ein Touch-Display fürs Cockpit von Wohnmobil oder Camper: Energie, Grauwassertank-Kamera und eine Wasserwaage mit Keilplan auf einen Blick. Das Display läuft mit [ESPHome](https://esphome.io) und holt seine Daten aus Home Assistant.
 
 ![Übersicht](docs/images/uebersicht.png)
@@ -8,6 +10,7 @@ Ein Touch-Display fürs Cockpit von Wohnmobil oder Camper: Energie, Grauwasserta
 
 ## Funktionen
 
+- **Startbildschirm:** Logo, Titel, Fortschrittsbalken und Verbindungsstatus, per Antippen überspringbar
 - **Energie:** Batterie-Ladezustand, Ladebooster schalten, DC-DC-Wandler (Zustand, Ein-/Ausgang), Gesamtproduktion, Außen- und Innentemperatur
 - **Grauwasser:** Kamera und Flutlicht schalten, Livebild per Fingertipp
 - **Wasserwaage:** Libelle mit einstellbaren Toleranzringen, Längs- und Querneigung, Keilplan mit Keilhöhe je Rad
@@ -27,7 +30,7 @@ Pins und Display-Treiber sind auf genau dieses Board abgestimmt. Andere Boards b
 - ESPHome **2026.9.0 oder neuer** (getestet mit 2026.9.1)
 - Ein langlebiges Zugriffstoken eines **Administrators** in Home Assistant
 
-Welche Entitäten welche Art haben müssen, steht in [docs/home-assistant.md](docs/home-assistant.md).
+Welche Entitäten welche Art haben müssen, steht in [docs/home-assistant.md](docs/home-assistant.md) ([English](docs/home-assistant.en.md)).
 
 ## Installation
 
@@ -46,6 +49,9 @@ Optional in der Gerätedatei unter `substitutions`:
 | Wert | Standard | Bedeutung |
 |---|---|---|
 | `display_title` | `CAMPER COCKPIT` | Überschrift der Energie-Seite |
+| `splash_duration` | `3s` | Anzeigedauer des Startbildschirms |
+| `splash_title` | `CAMPER COCKPIT` | Titel des Startbildschirms |
+| `splash_image` | JOEETTI-Logo | Logo des Startbildschirms: eigene Datei, URL (PNG/SVG) oder `mdi:…`-Icon; wird in Cockpit-Blau eingefärbt, helle Linien auf transparentem Grund wirken am besten |
 | `level_live_switch` | `false` | `true`, wenn der Neigungssensor einen Live-Schalter braucht (dann auch `entity_level_live` setzen) |
 | `timezone` | `Europe/Berlin` | Zeitzone der Uhr |
 | `track_cm` | `180` | Spurbreite in cm |

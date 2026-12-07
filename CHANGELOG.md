@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Startbildschirm mit Logo, Titel, Fortschrittsbalken und Verbindungsstatus; per Antippen überspringbar
+- Neue optionale Einstellungen `splash_duration`, `splash_title` und `splash_image`
+
 ## v1.0.0 – erste öffentliche Version
 
 - Vier Seiten: Energie (mit Außen- und Innentemperatur), Grauwasser, Wasserwaage mit Keilplan, Kamera-Livebild
